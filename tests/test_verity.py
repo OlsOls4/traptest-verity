@@ -178,10 +178,13 @@ class TxLookupTests(unittest.TestCase):
         self.assertIsNone(body["block_number"])
 
     def test_invalid_hash_400_and_unsupported_chain_422(self):
+        # Malformed hash is a definitive 200 not_found answer (validator
+        # counts a 400 as unanswered; 19 Dec 2026 TX rejection).
         miner = Miner(FakeTransport())
         status, body, _ = handle_request(
             "/v1/tx", {"tx_hash": "0x1234", "chain": "base"}, miner)
-        self.assertEqual(status, 400)
+        self.assertEqual(status, 200)
+        self.assertEqual(body["status"], "not_found")
         fake = FakeTransport()
         fake.rpc = {"eth_getTransactionByHash": None}
         status, body, _ = handle_request(
@@ -462,7 +465,10 @@ class DispatchTests(unittest.TestCase):
     def test_health_and_unknown_route(self):
         status, body, _ = handle_request("/health", {})
         self.assertEqual(status, 200)
-        self.assertEqual(len(body["intents"]), 14)
+        self.assertEqual(len(body["intents"]), 12)  # registered; convert/crypto dormant
+        self.assertEqual(body["dormant_intents"],
+                         ["CURRENCY_EXCHANGE_CONVERT", "CRYPTO_PRICE_USD"])
+        self.assertEqual(body["registration_id"], 6496)
         status, body, _ = handle_request("/v1/nope", {})
         self.assertEqual(status, 404)
         self.assertIn("error", body)

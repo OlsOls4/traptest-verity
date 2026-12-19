@@ -2,16 +2,37 @@
  "miner": "traptest-verity",
  "registration_id": 6496,
  "slug": "traptest-verity",
- "status": "activation REJECTED 2026-12-19T00:46Z: TOKEN_TOTAL_SUPPLY answered 1/5, ONCHAIN_TX passed 1/4, 7 deterministic approved, 5 cancelled; fix deployed + updateMiner resubmission in Loop 2 (CoinGecko symbol resolution for BTC/SOL/PEPE-class tokens)",
- "validation_approved": [
-  "SSL_VERIFICATION_CERT 3/3",
-  "FX_NOW_EUR 1/1",
-  "FX_NOW_CAD 1/1",
-  "FX_NOW_SEK 1/1",
-  "CURRENCY_EXCHANGE_CONVERT 2/2",
-  "WEATHER_CHECK_TEMPERATURE 1/1",
-  "CRYPTO_PRICE_USD 4/4"
- ],
+ "status": "activation pending judgment validation (19 Dec 2026); 12 registered intents, not yet routable in the catalogue at last check. Earlier 14-intent rounds were rejected; CURRENCY_EXCHANGE_CONVERT and CRYPTO_PRICE_USD were then dropped from the registration after repeated validation rounds failed them on tolerance (convert 1/2 across rounds; crypto price likewise). Both endpoints remain implemented but dormant. Historical rejection rows below are retained as evidence, not current state.",
+ "current_state": {
+  "as_of": "2026-12-19",
+  "registration_id": 6496,
+  "slug": "traptest-verity",
+  "network": "Ethereum Sepolia testnet",
+  "bond": "2.15 test USDC (freely mintable; zero real cost; topped up at the 14-intent widening, current registration is 12 intents)",
+  "activation": "pending judgment validation; not yet routable in the catalogue at last check",
+  "registered_intents": [
+   "ONCHAIN_TX_LOOKUP_GENERAL",
+   "WALLET_BALANCE_CHECK_GENERAL",
+   "GAS_PRICE_GENERAL",
+   "CVE_LOOKUP_CVSS",
+   "DNS_RECORD_LOOKUP_GENERAL",
+   "EMAIL_SECURITY_GENERAL",
+   "SSL_VERIFICATION_CERT",
+   "FX_NOW_EUR",
+   "FX_NOW_CAD",
+   "FX_NOW_SEK",
+   "WEATHER_CHECK_TEMPERATURE",
+   "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL"
+  ],
+  "dropped_intents_dormant_endpoints": [
+   "CURRENCY_EXCHANGE_CONVERT",
+   "CRYPTO_PRICE_USD"
+  ],
+  "dropped_reason": "repeated validation rounds failed them on tolerance; endpoints retained in code, removed from miner.yaml/registration",
+  "repo": "https://github.com/OlsOls4/traptest-verity",
+  "latency_evidence": "direct 14-endpoint sample vs live deployment 18 Dec 2026 ~23:15 UTC (incl. client proxy overhead): all HTTP 200, median 1.49s, max 1.69s; raw rows in direct_endpoint_sample",
+  "rival_evidence": "one frozen-style trap per intent bought via Telegraph Direct Ask escrow from first catalogue rival per intent, counted spend $0.14: rivals passed 9/14, latencies 3.1-10.2s; raw rows in self_evaluation.rival_rows. No Direct Ask self-purchase rows exist yet because activation is pending/not routable."
+ },
  "self_evaluation": {
   "method": "Direct Ask via Telegraph escrow, one frozen-style trap per intent, first catalogue rival per intent; ours not yet routable (miner_not_found) so direct endpoint answers below",
   "counted_spend_usd": 0.14,
@@ -351,5 +372,14 @@
    "cancelled": 5
   },
   "note": "Rival TOKEN row answered 171.06B for USDC (wrong; on-chain 46.59B) and rival CRYPTO BTC 45680 vs ours 45664 median - pass flags in loop1 rows are presence checks, not value checks."
- }
+ },
+ "validation_approved_first_14_intent_round_historical": [
+  "SSL_VERIFICATION_CERT 3/3",
+  "FX_NOW_EUR 1/1",
+  "FX_NOW_CAD 1/1",
+  "FX_NOW_SEK 1/1",
+  "CURRENCY_EXCHANGE_CONVERT 2/2",
+  "WEATHER_CHECK_TEMPERATURE 1/1",
+  "CRYPTO_PRICE_USD 4/4"
+ ]
 }

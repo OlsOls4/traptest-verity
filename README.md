@@ -22,7 +22,7 @@ guessing.
   though both endpoints remain implemented in the code. The hosted
   `miner.yaml` in this repo is the current 12-intent declaration.
 - **Validation / activation state (19 Dec 2026):** activation
-  **pending, not yet routable** in the catalogue at last check; earlier
+  **pending judgment validation, not yet routable** in the catalogue at last check; earlier
   14-intent rounds were rejected (see above) and the 12-intent
   registration awaits its validation round. In the earlier rounds the
   deterministic intents approved consistently (SSL, FX EUR/CAD/SEK,

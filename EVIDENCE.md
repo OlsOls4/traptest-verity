@@ -22,7 +22,7 @@ entry for Telegraph Season II Part 2.
   despite median/ECB-primary/no-store fixes. Both intents were therefore
   **dropped on 19 Dec 2026, leaving 12 registered intents** (endpoints
   retained in code, removed from `miner.yaml`/registration).
-- **Current state (19 Dec 2026): activation pending, not yet routable**
+- **Current state (19 Dec 2026): activation pending judgment validation, not yet routable**
   in the catalogue at last check, so no Direct Ask self-purchase rows
   exist yet — direct-endpoint rows are published instead, labelled as
   such in `evidence.json`.

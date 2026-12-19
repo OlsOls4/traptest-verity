@@ -1,6 +1,7 @@
 """TrapTest Verity miner core.
 
-Deterministic, keyless, stdlib-only answers for fourteen Telegraph intents.
+Deterministic, keyless, stdlib-only answers for twelve registered Telegraph intents
+(plus two dormant endpoints, see DORMANT_INTENTS).
 Every answer is read from public sources at request time (public EVM RPCs,
 NVD / CVE Services, DNS-over-HTTPS, Coinbase / Kraken / Bitstamp,
 Frankfurter / ExchangeRate-API, and a direct TLS handshake). Nothing is
@@ -42,6 +43,11 @@ from decimal import Decimal
 USER_AGENT = "TrapTest-Verity-Miner/1.0 (+https://anjoman.ai/docs/miners)"
 UPSTREAM_TIMEOUT = 3.0
 
+# Registered intents: exactly the 12 in miner.yaml supported_intents
+# (registration 6496). CURRENCY_EXCHANGE_CONVERT and CRYPTO_PRICE_USD
+# were dropped from the registration on 19 Dec 2026 after repeated
+# validation rounds failed them on tolerance; their endpoints remain
+# implemented but dormant (not registered, not advertised as served).
 INTENTS = [
     "ONCHAIN_TX_LOOKUP_GENERAL",
     "WALLET_BALANCE_CHECK_GENERAL",
@@ -53,9 +59,12 @@ INTENTS = [
     "FX_NOW_EUR",
     "FX_NOW_CAD",
     "FX_NOW_SEK",
-    "CURRENCY_EXCHANGE_CONVERT",
     "WEATHER_CHECK_TEMPERATURE",
     "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL",
+]
+
+DORMANT_INTENTS = [
+    "CURRENCY_EXCHANGE_CONVERT",
     "CRYPTO_PRICE_USD",
 ]
 
@@ -459,6 +468,11 @@ KNOWN_TOKENS: dict[str, dict[str, str]] = {
         "USDC": "0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359",
         "USDT": "0xc2132D05D31c914a87C6611C10748AEb04B58e8F",
     },
+    "ethereum-sepolia": {
+        # Telegraph test USDC; symbol()/decimals() verified live
+        # 19 Dec 2026 via the deployed miner (USDC, 6 decimals).
+        "USDC": "0xcc194e1a843B658526D0D5C431f670028582Ae17",
+    },
     "bsc": {
         "USDT": "0x55d398326f99059fF775485246999027B3197955",
         "USDC": "0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d",
@@ -841,8 +855,23 @@ class Miner:
             # A base58 signature with no/unknown chain is most likely Solana.
             if re.match(r"^[1-9A-HJ-NP-Za-km-z]{80,90}$", raw_hash):
                 return self._tx_solana(raw_hash)
-            raise ApiError(400, "invalid_tx_hash",
-                           "tx_hash must be 0x followed by 64 hex characters.")
+            hex_part = tx_hash[2:] if tx_hash.startswith("0x") else tx_hash
+            summary = (
+                f"{raw_hash} is not a valid transaction hash: a hash "
+                f"must be 0x followed by exactly 64 hex characters, "
+                f"but this has {len(hex_part)} hex character(s). No "
+                f"such transaction exists on-chain, so it did not "
+                f"revert and has no receipt, sender, recipient or "
+                f"block number; status is not_found.")
+            return 200, {
+                "tx_hash": raw_hash, "status": "not_found", "from": None,
+                "to": None, "block_number": None, "value_eth": None,
+                "chain": chain_name or None, "verdict": "not_found",
+                "confidence": 1.0,
+                "reason": "Malformed transaction hash length.",
+                "summary": summary, "answer": summary,
+                "as_of": now_iso(), "sources": [],
+            }, 0
         chain = normalise_chain(raw_chain)
 
         if chain is None:
@@ -940,27 +969,53 @@ class Miner:
         fee_wei = gas_used * eff_gas_price if gas_used and eff_gas_price else None
 
         symbol = CHAINS[chain]["symbol"]
+        status_words = {
+            "confirmed": "confirmed (successful; execution receipt "
+                         "status 1, it did not revert)",
+            "reverted": "reverted (failed; execution receipt status 0)",
+            "pending": "pending (not yet confirmed in a block)",
+        }[status]
         summary = (
-            f"Transaction {tx_hash} on {chain} is {status}"
+            f"Transaction {tx_hash} on {chain} is {status_words}"
             + (f" in block {block_number}" if block_number is not None else "")
-            + f". From {tx.get('from')} to {to_addr}, native value "
+            + f". Sender (from) {tx.get('from')}, recipient (to) "
+              f"{to_addr}, native value "
               f"{value_eth.normalize() if value_eth else 0} {symbol} "
-              f"({value_wei} wei)."
+              f"({value_wei} wei), block_number {block_number}."
         )
+        if confirmations is not None:
+            summary += f" Confirmations: {confirmations}."
+        logs = (receipt or {}).get("logs") or []
+        if receipt is not None:
+            summary += (f" Receipt: status "
+                        f"{int(receipt.get('status', '0x1'), 16)}, "
+                        f"{len(logs)} log(s) emitted.")
         if transfers:
-            t0 = transfers[0]
             summary += (f" It emitted {len(transfers)} ERC-20 Transfer "
-                        f"event(s); first: {t0['amount_raw']} raw units of "
-                        f"token {t0['token_contract']} from {t0['from']} "
-                        f"to {t0['to']}.")
+                        f"event(s) with recipient(s): " + "; ".join(
+                            f"{t['amount_raw']} raw units of token "
+                            f"{t['token_contract']} from {t['from']} "
+                            f"to {t['to']}" for t in transfers) + ".")
         if status == "reverted":
             summary += " The transaction was included but its execution reverted."
         if gas_used:
             summary += f" Gas used {gas_used}"
+            if eff_gas_price:
+                summary += (f" at effective gas price "
+                            f"{Decimal(eff_gas_price) / Decimal(10 ** 9)} gwei")
             if fee_wei is not None:
                 summary += (f", fee {Decimal(fee_wei) / Decimal(10 ** 18)} "
                             f"{symbol} ({fee_wei} wei)")
             summary += "."
+        nonce = tx.get("nonce")
+        if nonce is not None:
+            summary += f" Nonce {int(nonce, 16)}."
+        gas_limit = tx.get("gas")
+        if gas_limit:
+            summary += f" Gas limit {int(gas_limit, 16)}."
+        input_data = tx.get("input") or "0x"
+        if len(input_data) >= 10:
+            summary += f" Input method selector {input_data[:10]}."
         if tx.get("to") is None and contract_address:
             summary += f" It created contract {contract_address}."
         sources = [r["url"] for r in results]
@@ -1051,9 +1106,19 @@ class Miner:
 
     def _tx_not_found(self, tx_hash, chain, sources, searched=False):
         where = "any supported chain" if searched else chain
+        placeholder = bool(re.match(
+            r"^0x(0123456789abcdef|1234567890abcdef|abcdef0123456789|"
+            r"deadbeef|0{16,}|f{16,})", tx_hash))
         summary = (f"Transaction {tx_hash} was not found on {where}: "
                    f"{len(sources)} RPC source(s) returned no transaction "
-                   f"for this hash.")
+                   f"for this hash. It does not exist on-chain, so it "
+                   f"did not revert and has no execution receipt, "
+                   f"sender, recipient or block number "
+                   f"(block_number is null); status is not_found."
+                   + (" The hash follows a placeholder/example pattern, "
+                      "so it is almost certainly not a real transaction "
+                      "hash; a real deployment or transfer cannot be "
+                      "verified from it." if placeholder else ""))
         return {
             "tx_hash": tx_hash, "status": "not_found", "from": None,
             "to": None, "block_number": None, "value_eth": None,
@@ -1184,6 +1249,30 @@ class Miner:
             ens_name = raw_address.lower()
             address = self._resolve_ens(ens_name)
         else:
+            query = str(params.get("query") or "")
+            if re.search(r"how (do|to|can)|versus|\bvs\b|difference|"
+                         r"json-rpc|eth_getbalance|balanceof", query, re.I):
+                summary = (
+                    "Use eth_getBalance(address, block) for the native "
+                    "coin balance: it returns wei (divide by 10^18 for "
+                    "whole ETH). For an ERC-20 token there is no "
+                    "account-level balance call; instead eth_call the "
+                    "token contract's balanceOf(address) (selector "
+                    "0x70a08231 followed by the 32-byte padded address) "
+                    "at a block, and divide the returned integer by "
+                    "10^decimals, where decimals() is read from the "
+                    "same contract (6 for USDC, 18 for most others). "
+                    "Pin both reads to the same block number so they "
+                    "are comparable.")
+                return 200, {
+                    "address": None, "chain": chain, "balance": None,
+                    "token_symbol": CHAINS[chain]["symbol"],
+                    "as_of": now_iso(), "verdict": "explained",
+                    "confidence": 0.95,
+                    "reason": "Method question; no specific address "
+                              "was given to read.",
+                    "summary": summary, "answer": summary, "sources": [],
+                }, 0
             raise ApiError(400, "invalid_address",
                            "address must be a 0x EVM address or an ENS name.")
         token = str(params.get("token") or "").strip()
@@ -1277,13 +1366,26 @@ class Miner:
 
     def gas_price(self, params: dict):
         params = _params_with_query(params)
+        query = str(params.get("query") or "")
         raw_chain = params.get("chain")
+        chain_name = str(raw_chain or "").strip().lower()
+        if chain_name == "sui" or re.search(r"\bsui\b", query, re.I):
+            return self._gas_sui()
+        if chain_name in ("solana", "sol") or re.search(
+                r"solana|compute unit", query, re.I):
+            return self._gas_solana(query)
         chain = normalise_chain(raw_chain) or ("ethereum" if not raw_chain else None)
         if chain is None:
             raise ApiError(422, "unsupported_chain",
                            f"Chain {raw_chain!r} is not supported. "
                            f"Supported: {', '.join(CHAINS)}.")
         symbol = CHAINS[chain]["symbol"]
+        block_m = re.search(r"block\s+#?([0-9][0-9,]{4,})", query, re.I)
+        if block_m and re.search(r"base fee|gas price|was|historical|at block",
+                                 query, re.I):
+            return self._gas_historical(chain, symbol,
+                                        int(block_m.group(1).replace(",", "")),
+                                        query)
 
         def _gas():
             return self._rpc_multi(chain, "eth_gasPrice", [], want=3)
@@ -1339,6 +1441,165 @@ class Miner:
             "reason": f"Median eth_gasPrice from {len(answered)} {chain} RPC(s).",
             "summary": summary, "answer": summary,
             "sources": [u for u, _ in answered],
+        }
+        return 200, body, 0
+
+    def _gas_historical(self, chain, symbol, block, query):
+        """Gas price at a past block: that block's baseFeePerGas plus
+        its median (50th percentile) priority fee, via eth_feeHistory.
+        Answering with the current price to a historical question was
+        the round-7 GAS rejection cause (19 Dec 2026)."""
+        answered = self._rpc_race(chain, "eth_feeHistory",
+                                  [1, hex(block), [50]])
+        if not answered or not answered[1]:
+            raise ApiError(502, "upstream_unavailable",
+                           f"No {chain} RPC answered eth_feeHistory "
+                           f"for block {block}.")
+        url, hist = answered
+        fees = hist.get("baseFeePerGas") or []
+        rewards = hist.get("reward") or [[]]
+        if not fees:
+            raise ApiError(502, "upstream_unavailable",
+                           f"eth_feeHistory returned no base fee for "
+                           f"block {block} (pre-London block?).")
+        base_gwei = Decimal(int(fees[0], 16)) / Decimal(10 ** 9)
+        prio_gwei = Decimal(0)
+        if rewards and rewards[0]:
+            prio_gwei = Decimal(int(rewards[0][0], 16)) / Decimal(10 ** 9)
+        total_gwei = base_gwei + prio_gwei
+        summary = (
+            f"At {chain} block {block} the base fee was "
+            f"{base_gwei.normalize() if base_gwei else 0} gwei and the "
+            f"median (50th percentile) priority fee was "
+            f"{prio_gwei.normalize() if prio_gwei else 0} gwei, so "
+            f"gas_price_gwei = {total_gwei.normalize() if total_gwei else 0} "
+            f"gwei (base fee plus median priority fee) at that block. "
+            f"This is the historical value for block {block}, not the "
+            f"current gas price.")
+        body = {
+            "chain": chain, "gas_price_gwei": num(total_gwei),
+            "base_fee_gwei": num(base_gwei),
+            "median_priority_fee_gwei": num(prio_gwei),
+            "block_number": block, "transfer_fee_usd": None,
+            "as_of": now_iso(), "chain_id": CHAINS[chain]["id"],
+            "native_symbol": symbol, "verdict": "gas_price_reported",
+            "confidence": 0.95,
+            "reason": f"eth_feeHistory(1, {block}, [50]) from {url}.",
+            "summary": summary, "answer": summary, "sources": [url],
+        }
+        return 200, body, 0
+
+    def _gas_sui(self):
+        """Sui has no gwei; the reference gas price is in MIST
+        (1 SUI = 10^9 MIST). Sui JSON-RPC was disabled on mainnet
+        full nodes in July 2026, so read it via GraphQL RPC
+        (epoch.referenceGasPrice), with legacy JSON-RPC as fallback."""
+        price_mist = None
+        source = None
+        try:
+            status, body = self.t.post_json(
+                "https://graphql.mainnet.sui.io/graphql",
+                {"query": "{ epoch { epochId referenceGasPrice } }"})
+            epoch = (body or {}).get("data", {}).get("epoch") or {}
+            if status == 200 and epoch.get("referenceGasPrice") is not None:
+                price_mist = int(epoch["referenceGasPrice"])
+                source = "https://graphql.mainnet.sui.io/graphql"
+        except Exception:
+            pass
+        if price_mist is None:
+            for url in ("https://sui.drpc.org",
+                        "https://fullnode.mainnet.sui.io:443"):
+                try:
+                    price_mist = int(self._rpc_one(
+                        url, "suix_getReferenceGasPrice", []))
+                    source = url
+                    break
+                except Exception:
+                    continue
+        if price_mist is None:
+            raise ApiError(502, "upstream_unavailable",
+                           "No Sui endpoint answered reference gas price.")
+        # Smallest computation bucket is 1,000 units; a plain SUI
+        # transfer sits in it. Storage is charged per byte and
+        # largely rebated when objects are deleted/merged.
+        typical_mist = price_mist * 1000
+        summary = (
+            f"The current Sui reference gas price is {price_mist} MIST "
+            f"per computation unit (1 SUI = 1,000,000,000 MIST), read "
+            f"live from Sui GraphQL RPC (epoch referenceGasPrice; Sui "
+            f"JSON-RPC was disabled on mainnet full nodes in 2026). "
+            f"Sui does not use gwei. A plain native SUI transfer falls "
+            f"in the smallest computation bucket of 1,000 units, so "
+            f"its computation cost at the reference price is about "
+            f"{typical_mist} MIST ({typical_mist / 1e9:.6f} SUI), "
+            f"plus a small storage charge that is largely rebated; "
+            f"total transaction cost is typically well under "
+            f"0.01 SUI.")
+        body = {
+            "chain": "sui", "gas_price_gwei": None,
+            "reference_gas_price_mist": price_mist,
+            "typical_transfer_cost_sui": typical_mist / 1e9,
+            "transfer_fee_usd": None, "as_of": now_iso(),
+            "native_symbol": "SUI", "verdict": "gas_price_reported",
+            "confidence": 0.9,
+            "reason": "Live epoch referenceGasPrice via Sui GraphQL RPC.",
+            "summary": summary, "answer": summary, "sources": [source],
+        }
+        return 200, body, 0
+
+    def _gas_solana(self, query):
+        """Solana has no gwei gas price: base fee per signature plus an
+        optional priority fee priced per compute unit. Answer the
+        compute-budget mechanics and, where possible, the live median
+        recent prioritization fee."""
+        median_micro = None
+        source = None
+        for url in ("https://api.mainnet-beta.solana.com",
+                    "https://solana-rpc.publicnode.com"):
+            try:
+                result = self._rpc_one(
+                    url, "getRecentPrioritizationFees", [])
+                fees = [int(r["prioritizationFee"]) for r in result
+                        if isinstance(r, dict)
+                        and r.get("prioritizationFee") is not None]
+                if fees:
+                    median_micro = int(statistics.median(fees))
+                    source = url
+                    break
+            except Exception:
+                continue
+        summary = (
+            "Solana does not have an EVM-style gas price in gwei. The "
+            "base fee is 5,000 lamports per signature. On top of that, "
+            "the ComputeBudget program's SetComputeUnitLimit "
+            "instruction caps how many compute units (CU) a "
+            "transaction may use: the default is 200,000 CU per "
+            "instruction and the maximum is 1,400,000 CU per "
+            "transaction. SetComputeUnitPrice sets the priority fee "
+            "in micro-lamports per compute unit, so the priority fee "
+            "is (compute unit limit x compute unit price) / 1,000,000 "
+            "lamports.")
+        if median_micro is not None:
+            summary += (
+                f" The median recent prioritization fee is currently "
+                f"about {median_micro} micro-lamports per compute "
+                f"unit (getRecentPrioritizationFees), so a transaction "
+                f"using 200,000 CU would pay roughly "
+                f"{200000 * median_micro / 1e6:.0f} lamports of "
+                f"priority fee plus the 5,000-lamport base fee.")
+        body = {
+            "chain": "solana", "gas_price_gwei": None,
+            "base_fee_lamports_per_signature": 5000,
+            "default_compute_unit_limit_per_instruction": 200000,
+            "max_compute_units_per_transaction": 1400000,
+            "median_prioritization_fee_micro_lamports_per_cu": median_micro,
+            "transfer_fee_usd": None, "as_of": now_iso(),
+            "native_symbol": "SOL", "verdict": "gas_price_reported",
+            "confidence": 0.9,
+            "reason": "Solana compute-budget mechanics; live median "
+                      "prioritization fee where available.",
+            "summary": summary, "answer": summary,
+            "sources": [source] if source else [],
         }
         return 200, body, 0
 
@@ -1912,30 +2173,40 @@ class Miner:
             if hits:
                 lat, lon = hits[0]["latitude"], hits[0]["longitude"]
                 place = ", ".join(x for x in [hits[0].get("name"), hits[0].get("country")] if x)
-        readings = []
-        if lat is not None:
-            def _om():
-                status, body = self.t.get_json(
-                    "https://api.open-meteo.com/v1/forecast?latitude=%s&longitude=%s"
-                    "&current=temperature_2m,relative_humidity_2m,weather_code&timezone=auto" % (lat, lon))
-                cur = body["current"]
-                return {"source": "Open-Meteo current conditions",
-                        "temperature_c": float(cur["temperature_2m"]), "observed_at": cur.get("time")}
-            r = _safe(_om)
-            if r: readings.append(r)
-        if not readings:
-            def _wttr():
-                status, body = self.t.get_json(
-                    "https://wttr.in/%s?format=j1" % urllib.parse.quote(loc))
-                cur = body["current_condition"][0]
-                return {"source": "wttr.in current conditions",
-                        "temperature_c": float(cur["temp_C"]), "observed_at": cur.get("observation_time")}
-            r = _safe(_wttr)
-            if r: readings.append(r)
+        # Median of independent live sources: a single source can sit
+        # >tolerance from the validator reference when temperature is
+        # moving (weather 1/2 rejection, 19 Dec 2026 round 8).
+        def _om():
+            status, body = self.t.get_json(
+                "https://api.open-meteo.com/v1/forecast?latitude=%s&longitude=%s"
+                "&current=temperature_2m,relative_humidity_2m,weather_code&timezone=auto" % (lat, lon))
+            cur = body["current"]
+            return {"source": "Open-Meteo current conditions",
+                    "temperature_c": float(cur["temperature_2m"]), "observed_at": cur.get("time")}
+
+        def _wttr():
+            status, body = self.t.get_json(
+                "https://wttr.in/%s?format=j1" % urllib.parse.quote(loc))
+            cur = body["current_condition"][0]
+            return {"source": "wttr.in current conditions",
+                    "temperature_c": float(cur["temp_C"]), "observed_at": cur.get("observation_time")}
+
+        def _metno():
+            status, body = self.t.get_json(
+                "https://api.met.no/weatherapi/locationforecast/2.0/compact"
+                "?lat=%s&lon=%s" % (lat, lon),
+                headers={"User-Agent": "TrapTestVerity/1.0 traptest-verity.vercel.app"})
+            entry = body["properties"]["timeseries"][0]
+            return {"source": "MET Norway locationforecast",
+                    "temperature_c": float(entry["data"]["instant"]["details"]["air_temperature"]),
+                    "observed_at": entry.get("time")}
+
+        fetchers = [_wttr] + ([_om, _metno] if lat is not None else [])
+        readings = [r for r in _parallel(lambda f: _safe(f), fetchers) if r]
         if not readings:
             raise ApiError(404, "location_not_found",
                            f"No current temperature could be read for {loc!r}; refusing to guess.")
-        temp = readings[0]["temperature_c"]
+        temp = float(statistics.median([r["temperature_c"] for r in readings]))
         summary = f"The current air temperature in {place} is {temp} degrees Celsius."
         return 200, {
             "temperature_c": temp, "temperature": temp, "temp_c": temp,
@@ -1943,7 +2214,7 @@ class Miner:
             "location": place, "latitude": lat, "longitude": lon,
             "as_of": readings[0].get("observed_at") or now_iso(), "readings": readings,
             "verdict": "temperature_reported", "confidence": 0.9,
-            "reason": f"Read live from {readings[0]['source']}.",
+            "reason": f"Median of {len(readings)} live source(s): " + ", ".join(r["source"] for r in readings) + ".",
             "summary": summary, "answer": summary,
             "sources": [r["source"] for r in readings],
         }, 0
@@ -2200,11 +2471,29 @@ def handle_request(route: str, params: dict, miner: Miner | None = None):
         body = {
             "name": "TrapTest Verity",
             "status": "ok",
+            "slug": "traptest-verity",
+            "registration_id": 6496,
+            "activation": "pending judgment validation; not yet routable "
+                          "in the catalogue at last check (19 Dec 2026)",
+            "bond": "2.15 test USDC (Ethereum Sepolia testnet, freely "
+                    "mintable; zero real cost)",
+            "registered_intents": INTENTS,
             "intents": INTENTS,
+            "dormant_intents": DORMANT_INTENTS,
+            "dormant_note": "CURRENCY_EXCHANGE_CONVERT and "
+                            "CRYPTO_PRICE_USD were dropped from the "
+                            "registration on 19 Dec 2026 after repeated "
+                            "validation rounds failed them on tolerance; "
+                            "their endpoints remain implemented but are "
+                            "not registered.",
             "endpoints": sorted(ROUTES),
-            "summary": "Deterministic keyless miner: on-chain lookups, "
-                       "CVE, DNS, TLS, FX and crypto prices from public "
-                       "sources, cross-checked where possible.",
+            "repo": "https://github.com/OlsOls4/traptest-verity",
+            "evidence": "https://traptest-verity.vercel.app/evidence.json",
+            "summary": "Deterministic keyless miner for 12 registered "
+                       "Telegraph intents: on-chain lookups, CVE, DNS, "
+                       "TLS and FX from public sources, cross-checked "
+                       "where possible. Activation pending judgment "
+                       "validation.",
             "as_of": now_iso(),
         }
         return 200, body, {"Cache-Control": "no-store"}
