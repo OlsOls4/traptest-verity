@@ -1,0 +1,302 @@
+# TrapTest Verity — Telegraph miner declaration.
+# IMPORTANT: base_url below is the intended production URL. Confirm the
+# deployed URL matches exactly (or edit this file) BEFORE computing the
+# SHA-256 hash and registering; the node verifies hosted bytes == hash.
+version: "1"
+kind: miner
+slug: traptest-verity
+protocol: generic
+name: TrapTest Verity
+description: >-
+  Deterministic, keyless answers read from public sources at request time
+  and cross-checked across independent sources where possible: EVM
+  transaction lookup, wallet balances and gas prices from multiple public
+  RPCs per chain; CVE CVSS scores from NVD with CVE Services fallback; DNS
+  records via Cloudflare and Google DNS-over-HTTPS; TLS certificate
+  validity by direct verified handshake; USD FX rates, current temperature and ERC-20 total supply as
+  medians of several public sources  across three keyless providers (reserved addresses return null country);
+  protocol/chain TVL from DefiLlama parent totals. Definitive negative answers
+  (transaction not_found, has_record false, certificate_valid false) are
+  returned as HTTP 200 answers with the scored field set. Unsupported
+  chains or inputs are refused with a 4xx error body; nothing is
+  fabricated. Built by the TrapTest team.
+base_url: https://traptest-verity.vercel.app
+rate_limit_per_sec: 5
+cache_ttl_sec: 0
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+errors:
+  message_path: error.message
+  code_path: error.code
+endpoints:
+  - path: /v1/tx
+    external_path: /v1/tx
+    method: GET
+    description: >-
+      Look up an EVM transaction by hash on a named chain. Returns status
+      (confirmed, reverted, pending or not_found), sender, recipient,
+      block number, native value in whole units (value_eth) and wei, plus
+      ERC-20 Transfer events. A hash that does not exist on the chain
+      returns HTTP 200 with status not_found. Supported chains: ethereum,
+      base, arbitrum, optimism, polygon, bsc, avalanche,
+      ethereum-sepolia, base-sepolia (aliases and numeric chain ids also
+      accepted).
+    intents: [ONCHAIN_TX_LOOKUP_GENERAL]
+    params:
+      query:
+        required:
+          - name: tx_hash
+            type: string
+            intents: ["*"]
+            description: "Transaction hash: 0x followed by 64 hex characters."
+          - name: chain
+            type: string
+            intents: ["*"]
+            description: "Chain the transaction is on, e.g. ethereum, base, base-sepolia, arbitrum, optimism, polygon, bsc, avalanche, ethereum-sepolia. Numeric chain id also accepted."
+        optional:
+          - name: query
+            type: string
+            intents: ["*"]
+            description: "The full question verbatim; structured fields are recovered from it when not supplied separately. The response includes a summary/answer field stating the full result in words."
+  - path: /v1/wallet-balance
+    external_path: /v1/wallet-balance
+    method: GET
+    description: >-
+      Native-coin or ERC-20 balance of a wallet address (or ENS name) on a
+      named EVM chain, read at a pinned block from two RPCs. Balance is in
+      whole token units (not wei). Omit token for the native coin; token
+      may be a contract address or a well-known symbol such as USDC.
+    intents: [WALLET_BALANCE_CHECK_GENERAL]
+    params:
+      query:
+        required:
+          - name: address
+            type: string
+            intents: ["*"]
+            description: "EVM wallet address (0x + 40 hex) or ENS name such as vitalik.eth."
+          - name: chain
+            type: string
+            intents: ["*"]
+            description: "Chain to read the balance on: ethereum, base, arbitrum, optimism, polygon, bsc, avalanche, ethereum-sepolia or base-sepolia."
+        optional:
+          - name: token
+            type: string
+            intents: ["*"]
+            description: "Token contract address, or well-known symbol (USDC, USDT, DAI, WETH). Empty means the chain native coin."
+          - name: query
+            type: string
+            intents: ["*"]
+            description: "The full question verbatim; structured fields are recovered from it when not supplied separately."
+  - path: /v1/gas
+    external_path: /v1/gas
+    method: GET
+    description: >-
+      Current gas price in gwei for a named EVM chain, as the median
+      eth_gasPrice across several public RPCs, with base fee and the USD
+      cost of a standard 21000-gas transfer where the native coin has a
+      market price.
+    intents: [GAS_PRICE_GENERAL]
+    params:
+      query:
+        required:
+          - name: chain
+            type: string
+            intents: ["*"]
+            description: "Blockchain network: ethereum, base, arbitrum, optimism, polygon, bsc, avalanche, ethereum-sepolia or base-sepolia."
+        optional:
+          - name: query
+            type: string
+            intents: ["*"]
+            description: "The full question verbatim; structured fields are recovered from it when not supplied separately. The response includes a summary/answer field stating the full result in words."
+  - path: /v1/cve
+    external_path: /v1/cve
+    method: GET
+    description: >-
+      CVSS base score, severity, description, publication date and
+      references for a CVE identifier, from the NVD API with CVE Services
+      as fallback. Unknown CVE ids return HTTP 404.
+    intents: [CVE_LOOKUP_CVSS]
+    params:
+      query:
+        required:
+          - name: cve_id
+            type: string
+            intents: ["*"]
+            description: "CVE identifier, e.g. CVE-2021-44228."
+  - path: /v1/dns
+    external_path: /v1/dns
+    method: GET
+    description: >-
+      DNS record lookup via Cloudflare and Google DNS-over-HTTPS. Returns
+      has_record (whether at least one record of the requested type
+      exists), the records themselves and the DNS status code. A name with
+      no such record returns HTTP 200 with has_record false.
+    intents: [DNS_RECORD_LOOKUP_GENERAL]
+    params:
+      query:
+        required:
+          - name: name
+            type: string
+            intents: ["*"]
+            description: "Domain name, e.g. example.com."
+          - name: record_type
+            type: string
+            intents: ["*"]
+            description: "DNS record type: A, AAAA, CNAME, MX, NS, TXT, SOA, CAA, SRV or PTR."
+        optional:
+          - name: query
+            type: string
+            intents: ["*"]
+            description: "The full question verbatim; structured fields are recovered from it when not supplied separately. The response includes a summary/answer field stating the full result in words."
+  - path: /v1/email-security
+    external_path: /v1/email-security
+    method: GET
+    description: >-
+      DNS lookup for email-security records (MX, TXT for SPF/DMARC, etc.)
+      via Cloudflare and Google DNS-over-HTTPS. Returns lookup_ok, true
+      exactly when the DNS status is 0 (NOERROR), plus the records.
+    intents: [EMAIL_SECURITY_GENERAL]
+    params:
+      query:
+        required:
+          - name: domain
+            type: string
+            intents: ["*"]
+            description: "Email domain, e.g. example.com."
+          - name: record_type
+            type: string
+            intents: ["*"]
+            description: "DNS record type to look up, e.g. MX or TXT."
+        optional:
+          - name: query
+            type: string
+            intents: ["*"]
+            description: "The full question verbatim; structured fields are recovered from it when not supplied separately. The response includes a summary/answer field stating the full result in words."
+  - path: /v1/ssl
+    external_path: /v1/ssl
+    method: GET
+    description: >-
+      Whether a hostname's TLS certificate is currently valid and trusted,
+      checked by a direct TLS handshake with full chain and hostname
+      verification. Expired or self-signed certificates return HTTP 200
+      with certificate_valid false.
+    intents: [SSL_VERIFICATION_CERT]
+    params:
+      query:
+        required:
+          - name: host
+            type: string
+            intents: ["*"]
+            description: "Hostname without scheme or port, e.g. google.com."
+  - path: /v1/fx
+    external_path: /v1/fx
+    method: GET
+    description: >-
+      Current USD exchange rate: how many units of the currency one US
+      dollar buys (rate field), as the median of Coinbase, Frankfurter
+      (ECB reference) and ExchangeRate-API readings.
+    intents: [FX_NOW_EUR, FX_NOW_CAD, FX_NOW_SEK]
+    params:
+      query:
+        required:
+          - name: currency
+            type: string
+            intents: ["*"]
+            description: "ISO currency code quoted per US dollar, e.g. EUR, CAD or SEK. Rate is currency units per 1 USD."
+  - path: /v1/weather
+    external_path: /v1/weather
+    method: GET
+    description: >-
+      Current air temperature in degrees Celsius (temperature_c) for a
+      city or place, geocoded and read live from Open-Meteo current
+      conditions with wttr.in as fallback. Unknown places return 404,
+      never a guessed temperature.
+    intents: [WEATHER_CHECK_TEMPERATURE]
+    params:
+      query:
+        required:
+          - name: location
+            type: string
+            intents: ["*"]
+            description: "City or place name, e.g. London, Karachi or Tokyo, or latitude,longitude."
+  - path: /v1/token-supply
+    external_path: /v1/token-supply
+    method: GET
+    description: >-
+      Current total supply of an ERC-20 token in whole tokens
+      (total_supply), read live on-chain via totalSupply() and
+      decimals() from public RPCs, with the on-chain symbol verified.
+      Accepts a well-known symbol with its chain, or a contract address.
+    intents: [TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL]
+    params:
+      query:
+        required:
+          - name: token
+            type: string
+            intents: ["*"]
+            description: "Token symbol or contract address, and its chain, e.g. 'USDC on ethereum' or a 0x contract address."
+        optional:
+          - name: query
+            type: string
+            intents: ["*"]
+            description: "The full question verbatim; structured fields are recovered from it when not supplied separately. The response includes a summary/answer field stating the full result in words."
+semantics:
+  signal_mapping:
+    confidence_field: confidence
+    label_field: verdict
+    reason_field: reason
+  supported_intents:
+    - ONCHAIN_TX_LOOKUP_GENERAL
+    - WALLET_BALANCE_CHECK_GENERAL
+    - GAS_PRICE_GENERAL
+    - CVE_LOOKUP_CVSS
+    - DNS_RECORD_LOOKUP_GENERAL
+    - EMAIL_SECURITY_GENERAL
+    - SSL_VERIFICATION_CERT
+    - FX_NOW_EUR
+    - FX_NOW_CAD
+    - FX_NOW_SEK
+    - WEATHER_CHECK_TEMPERATURE
+    - TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL
+intent_mapping:
+  CVE_LOOKUP_CVSS:
+    endpoint: /v1/cve
+    input:
+      cve_id: {from: cve_id}
+    output:
+      cve_id: {path: cve_id}
+      cvss_score: {path: cvss_score}
+      severity: {path: severity}
+      description: {path: description}
+      published: {path: published}
+      references: {path: references}
+  SSL_VERIFICATION_CERT:
+    endpoint: /v1/ssl
+    input:
+      host: {from: host}
+    output:
+      certificate_valid: {path: certificate_valid}
+  FX_NOW_EUR:
+    endpoint: /v1/fx
+    input:
+      currency: {from: const, value: EUR}
+    output:
+      rate: {path: rate}
+  FX_NOW_CAD:
+    endpoint: /v1/fx
+    input:
+      currency: {from: const, value: CAD}
+    output:
+      rate: {path: rate}
+  FX_NOW_SEK:
+    endpoint: /v1/fx
+    input:
+      currency: {from: const, value: SEK}
+    output:
+      rate: {path: rate}
+  WEATHER_CHECK_TEMPERATURE:
+    endpoint: /v1/weather
+    input:
+      location: {from: location}
+    output:
+      temperature_c: {path: temperature_c}

@@ -1,0 +1,355 @@
+{
+ "miner": "traptest-verity",
+ "registration_id": 6496,
+ "slug": "traptest-verity",
+ "status": "activation REJECTED 2026-12-19T00:46Z: TOKEN_TOTAL_SUPPLY answered 1/5, ONCHAIN_TX passed 1/4, 7 deterministic approved, 5 cancelled; fix deployed + updateMiner resubmission in Loop 2 (CoinGecko symbol resolution for BTC/SOL/PEPE-class tokens)",
+ "validation_approved": [
+  "SSL_VERIFICATION_CERT 3/3",
+  "FX_NOW_EUR 1/1",
+  "FX_NOW_CAD 1/1",
+  "FX_NOW_SEK 1/1",
+  "CURRENCY_EXCHANGE_CONVERT 2/2",
+  "WEATHER_CHECK_TEMPERATURE 1/1",
+  "CRYPTO_PRICE_USD 4/4"
+ ],
+ "self_evaluation": {
+  "method": "Direct Ask via Telegraph escrow, one frozen-style trap per intent, first catalogue rival per intent; ours not yet routable (miner_not_found) so direct endpoint answers below",
+  "counted_spend_usd": 0.14,
+  "rival_rows": [
+   {
+    "intent": "ONCHAIN_TX_LOOKUP_GENERAL",
+    "miner_slug": "plumb",
+    "miner_id": "6186",
+    "params": {
+     "tx_hash": "0x0113bafdf54755989384d25240447e2071e4888da16686d180cc4eacc846b9af",
+     "chain": "base-sepolia"
+    },
+    "truth": "status confirmed",
+    "at": "2026-12-18T23:07:58.222291+00:00",
+    "ok": false,
+    "error": "PurchaseFailedError: Ask failed (status 500): {\"error\":\"upstream call failed: status 502: {\\\"error\\\":\\\"sources_disagree\\\",\\\"chain\\\":\\\"base-sepolia\\\",\\\"tx_hash\\\":\\\"0x0113bafdf54755989384d25240447e2071e4888da16686d180cc4eacc846b9af\\\"}\",\"intent\":\"ONCHAIN_TX_LOOKUP_GENERAL\",\"miner_id\":\"6186\"}",
+    "cost_counted_usd": 0.01,
+    "pass": false,
+    "latency_s": 9.32
+   },
+   {
+    "intent": "WALLET_BALANCE_CHECK_GENERAL",
+    "miner_slug": "agentfeed-base-crypto",
+    "miner_id": "5378",
+    "params": {
+     "address": "vitalik.eth",
+     "chain": "ethereum"
+    },
+    "truth": "balance >0 ETH",
+    "at": "2026-12-18T23:08:09.494661+00:00",
+    "ok": false,
+    "error": "PurchaseFailedError: Ask failed (status 503): {\"error\":\"no_compatible_miner\",\"intent\":\"WALLET_BALANCE_CHECK_GENERAL\",\"message\":\"no request built for a miner serving WALLET_BALANCE_CHECK_GENERAL carries the resolved input\"}",
+    "cost_counted_usd": 0.01,
+    "pass": false,
+    "latency_s": 3.76
+   },
+   {
+    "intent": "GAS_PRICE_GENERAL",
+    "miner_slug": "praman-compliance-miner",
+    "miner_id": "6314",
+    "params": {
+     "chain": "ethereum"
+    },
+    "truth": "gas gwei >0",
+    "at": "2026-12-18T23:08:15.246084+00:00",
+    "ok": true,
+    "answer": "{\"chain\": \"ethereum\", \"gas_price_gwei\": 0.0837, \"transfer_fee_usd\": 0.00267, \"as_of\": \"2026-12-18T23:08:18.253Z\"}",
+    "cost_usd": 0.01,
+    "cost_counted_usd": 0.01,
+    "pass": true,
+    "signal_hash": "0x528242f6b0253dce8413631bf952d7d7f809fe72125d6b7c57c1a4b8acb95b22",
+    "latency_s": 4.08
+   },
+   {
+    "intent": "CVE_LOOKUP_CVSS",
+    "miner_slug": "cve-nvd-cpe",
+    "miner_id": "3188",
+    "params": {
+     "cve_id": "CVE-2021-44228"
+    },
+    "truth": "CVSS 10.0",
+    "at": "2026-12-18T23:08:21.457656+00:00",
+    "ok": false,
+    "error": "PurchaseFailedError: Ask failed (status 503): {\"error\":\"no_compatible_miner\",\"intent\":\"CVE_LOOKUP_CVSS\",\"message\":\"no request built for a miner serving CVE_LOOKUP_CVSS carries the resolved input\"}",
+    "cost_counted_usd": 0.01,
+    "pass": false,
+    "latency_s": 4.19
+   },
+   {
+    "intent": "DNS_RECORD_LOOKUP_GENERAL",
+    "miner_slug": "dns-dnssb",
+    "miner_id": "5453",
+    "params": {
+     "name": "example.com",
+     "record_type": "A"
+    },
+    "truth": "has_record true",
+    "at": "2026-12-18T23:08:28.152879+00:00",
+    "ok": false,
+    "error": "PurchaseFailedError: Ask failed (status 500): {\"error\":\"upstream call failed: status 502: {\\\"ok\\\": false, \\\"error\\\": \\\"unknown resolver doh.dns.sb\\\"}\",\"intent\":\"DNS_RECORD_LOOKUP_GENERAL\",\"miner_id\":\"5453\"}",
+    "cost_counted_usd": 0.01,
+    "pass": false,
+    "latency_s": 5.83
+   },
+   {
+    "intent": "EMAIL_SECURITY_GENERAL",
+    "miner_slug": "email-doh-dnspod",
+    "miner_id": "4734",
+    "params": {
+     "domain": "example.com",
+     "record_type": "MX"
+    },
+    "truth": "lookup_ok true",
+    "at": "2026-12-18T23:08:36.033636+00:00",
+    "ok": true,
+    "answer": "{\"lookup_ok\": true}",
+    "cost_usd": 0.01,
+    "cost_counted_usd": 0.01,
+    "pass": true,
+    "signal_hash": "0xb18321c908c90a92c5b1624c9ee0d8e38988eaa0581be79b77cf5432d0aa2b47",
+    "latency_s": 4.99
+   },
+   {
+    "intent": "SSL_VERIFICATION_CERT",
+    "miner_slug": "ssl-certspotter-telegraph",
+    "miner_id": "3961",
+    "params": {
+     "host": "expired.badssl.com"
+    },
+    "truth": "certificate_valid false",
+    "at": "2026-12-18T23:08:43.030438+00:00",
+    "ok": true,
+    "answer": "{\"value\": []}",
+    "cost_usd": 0.01,
+    "cost_counted_usd": 0.01,
+    "pass": false,
+    "signal_hash": "0xe8ead7aa4726d0034de83ed5ff14de46492a1c7ab0b8ae8bf23b09a68739ed5d",
+    "latency_s": 6.13
+   },
+   {
+    "intent": "FX_NOW_EUR",
+    "miner_slug": "gauge-observed",
+    "miner_id": "5291",
+    "params": {
+     "currency": "EUR"
+    },
+    "truth": "rate ~0.93",
+    "at": "2026-12-18T23:08:51.108051+00:00",
+    "ok": true,
+    "answer": "{\"rate\": 0.933164}",
+    "cost_usd": 0.01,
+    "cost_counted_usd": 0.01,
+    "pass": true,
+    "signal_hash": "0x40a6f5ab87eda51b7826ca0746ba87d87d721d2d1171841c269dbbba841240f4",
+    "latency_s": 3.08
+   },
+   {
+    "intent": "FX_NOW_CAD",
+    "miner_slug": "a1-preflight",
+    "miner_id": "6255",
+    "params": {
+     "currency": "CAD"
+    },
+    "truth": "rate ~1.44",
+    "at": "2026-12-18T23:08:56.232042+00:00",
+    "ok": true,
+    "answer": "{\"rate\": 1.443665919282511}",
+    "cost_usd": 0.01,
+    "cost_counted_usd": 0.01,
+    "pass": true,
+    "signal_hash": "0x258f75a3fc2bdbb820c8efb1238f460f7cf10f58cd34fd5beb2120690b9b0382",
+    "latency_s": 5.84
+   },
+   {
+    "intent": "FX_NOW_SEK",
+    "miner_slug": "fx-cbr",
+    "miner_id": "1398",
+    "params": {
+     "currency": "SEK"
+    },
+    "truth": "rate ~10.5",
+    "at": "2026-12-18T23:09:04.004401+00:00",
+    "ok": true,
+    "answer": "{\"Date\": \"2026-12-19T11:30:00+03:00\", \"PreviousDate\": \"2026-12-18T11:30:00+03:00\", \"PreviousURL\": \"//www.cbr-xml-daily.ru/archive/2026/12/18/daily_json.js\", \"Timestamp\": \"2026-12-18T20:00:00+03:00\", \"Valute\": {\"AED\": {\"CharCode\": \"AED\", \"ID\": \"R01230\", \"Name\": \"\\u0414\\u0438\\u0440\\u0445\\u0430\\u043c \\",
+    "cost_usd": 0.01,
+    "cost_counted_usd": 0.01,
+    "pass": true,
+    "signal_hash": "0x468e6de74823b9e7a5f7bd5624e666768cff6c93d1c53afd4884ee08aa20ca39",
+    "latency_s": 6.26
+   },
+   {
+    "intent": "CURRENCY_EXCHANGE_CONVERT",
+    "miner_slug": "finwire-currency-exchange",
+    "miner_id": "5407",
+    "params": {
+     "from_currency": "USD",
+     "to_currency": "EUR",
+     "amount": 100
+    },
+    "truth": "~93 EUR",
+    "at": "2026-12-18T23:09:12.327670+00:00",
+    "ok": true,
+    "answer": "{\"converted_amount\": 93.42301943198804}",
+    "cost_usd": 0.01,
+    "cost_counted_usd": 0.01,
+    "pass": true,
+    "signal_hash": "0x6a4bd8f9ed0ab25944dd5f4e77dfee58476f9fa5dc37d54139032c5053442bde",
+    "latency_s": 5.39
+   },
+   {
+    "intent": "WEATHER_CHECK_TEMPERATURE",
+    "miner_slug": "verireceipt",
+    "miner_id": "6220",
+    "params": {
+     "location": "London"
+    },
+    "truth": "temperature_c present",
+    "at": "2026-12-18T23:09:19.860264+00:00",
+    "ok": true,
+    "answer": "{\"temperature_c\": 9.4}",
+    "cost_usd": 0.01,
+    "cost_counted_usd": 0.01,
+    "pass": true,
+    "signal_hash": "0xef3541dd61f0051e03b6eb18a4420bb63be27cdc1d173e776b3a2f47f2e39281",
+    "latency_s": 10.2
+   },
+   {
+    "intent": "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL",
+    "miner_slug": "sadio-stablecoin-supply",
+    "miner_id": "6441",
+    "params": {
+     "token": "USDC on ethereum"
+    },
+    "truth": "supply ~4.6e10",
+    "at": "2026-12-18T23:09:32.427892+00:00",
+    "ok": true,
+    "answer": "{\"total_supply\": 171063870266.25882}",
+    "cost_usd": 0.01,
+    "cost_counted_usd": 0.01,
+    "pass": true,
+    "signal_hash": "0x097ad40ff8f55d60c7a84081f46adcaf63ec5603db18f303cf0ff801655e0585",
+    "latency_s": 4.26
+   },
+   {
+    "intent": "CRYPTO_PRICE_USD",
+    "miner_slug": "upswing-solsignal-liquidity",
+    "miner_id": "6192",
+    "params": {
+     "symbol": "BTC"
+    },
+    "truth": "price present",
+    "at": "2026-12-18T23:09:38.995585+00:00",
+    "ok": true,
+    "answer": "{\"price_usd\": 45680.935}",
+    "cost_usd": 0.01,
+    "cost_counted_usd": 0.01,
+    "pass": true,
+    "signal_hash": "0x592b79f6c9fc0e3db0885850ac1b39968f76fdd43d056af390d13d1214bf9d6e",
+    "latency_s": 3.91
+   }
+  ]
+ },
+ "direct_endpoint_sample": [
+  {
+   "path": "v1/tx?tx_hash=0x0113bafdf54755989384d25240447e2071e4888da16686d180cc4eacc846b9af&chain=base-sepolia",
+   "latency_s": 1.64,
+   "http": 200,
+   "body": "{\"tx_hash\": \"0x0113bafdf54755989384d25240447e2071e4888da16686d180cc4eacc846b9af\", \"status\": \"confirmed\", \"from\": \"0x0af9df1a49fdbf9215dd787a7c17b1eb11a50bd5\", \"to\": \"0x2736548295851c2181a0a1cdef707b2d"
+  },
+  {
+   "path": "v1/wallet-balance?address=vitalik.eth&chain=ethereum",
+   "latency_s": 1.49,
+   "http": 200,
+   "body": "{\"address\": \"0xd8da6bf26964af9d7eed9e03e53415d37aa96045\", \"chain\": \"ethereum\", \"balance\": 5.972408052636644, \"token_symbol\": \"ETH\", \"as_of\": \"2026-12-18T23:15:26Z\", \"chain_id\": 1, \"block_number\": 2666"
+  },
+  {
+   "path": "v1/gas?chain=ethereum",
+   "latency_s": 1.28,
+   "http": 200,
+   "body": "{\"chain\": \"ethereum\", \"gas_price_gwei\": 0.061778286, \"transfer_fee_usd\": 0.00196869358222488, \"as_of\": \"2026-12-18T23:15:27Z\", \"chain_id\": 1, \"base_fee_gwei\": 0.061776009, \"native_symbol\": \"ETH\", \"nat"
+  },
+  {
+   "path": "v1/cve?cve_id=CVE-2021-44228",
+   "latency_s": 1.28,
+   "http": 200,
+   "body": "{\"cve_id\": \"CVE-2021-44228\", \"cvss_score\": 10.0, \"severity\": \"CRITICAL\", \"description\": \"Apache Log4j2 2.0-beta9 through 2.15.0 (excluding security releases 2.12.2, 2.12.3, and 2.3.1) JNDI features us"
+  },
+  {
+   "path": "v1/dns?name=example.com&record_type=A",
+   "latency_s": 1.33,
+   "http": 200,
+   "body": "{\"has_record\": true, \"name\": \"example.com\", \"record_type\": \"A\", \"records\": [{\"name\": \"example.com\", \"type\": \"A\", \"ttl\": 254, \"data\": \"104.20.23.154\"}, {\"name\": \"example.com\", \"type\": \"A\", \"ttl\": 254, "
+  },
+  {
+   "path": "v1/email-security?domain=example.com&record_type=MX",
+   "latency_s": 1.25,
+   "http": 200,
+   "body": "{\"lookup_ok\": true, \"domain\": \"example.com\", \"record_type\": \"MX\", \"dns_status\": 0, \"dns_status_name\": \"NOERROR\", \"records\": [{\"name\": \"example.com\", \"type\": \"MX\", \"ttl\": 171, \"data\": \"0 .\"}], \"verdict"
+  },
+  {
+   "path": "v1/ssl?host=expired.badssl.com",
+   "latency_s": 1.67,
+   "http": 200,
+   "body": "{\"certificate_valid\": false, \"host\": \"expired.badssl.com\", \"valid\": false, \"certificate\": {}, \"error\": \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: certificate has expired (_ssl.c:1011"
+  },
+  {
+   "path": "v1/fx?currency=EUR",
+   "latency_s": 1.54,
+   "http": 200,
+   "body": "{\"rate\": 0.93423, \"currency\": \"EUR\", \"pair\": \"USD/EUR\", \"as_of\": \"2026-12-18\", \"readings\": [{\"source\": \"Coinbase exchange rates\", \"rate\": 0.937318599522181}, {\"source\": \"Frankfurter (ECB reference)\", "
+  },
+  {
+   "path": "v1/fx?currency=CAD",
+   "latency_s": 1.52,
+   "http": 200,
+   "body": "{\"rate\": 1.4437, \"currency\": \"CAD\", \"pair\": \"USD/CAD\", \"as_of\": \"2026-12-18\", \"readings\": [{\"source\": \"Coinbase exchange rates\", \"rate\": 1.44278}, {\"source\": \"Frankfurter (ECB reference)\", \"rate\": 1.4"
+  },
+  {
+   "path": "v1/fx?currency=SEK",
+   "latency_s": 1.5,
+   "http": 200,
+   "body": "{\"rate\": 10.541466666666667, \"currency\": \"SEK\", \"pair\": \"USD/SEK\", \"as_of\": \"2026-12-18\", \"readings\": [{\"source\": \"Coinbase exchange rates\", \"rate\": 10.541466666666667}, {\"source\": \"Frankfurter (ECB r"
+  },
+  {
+   "path": "v1/fx-convert?from_currency=USD&to_currency=EUR&amount=100",
+   "latency_s": 1.69,
+   "http": 200,
+   "body": "{\"converted_amount\": 93.423, \"amount\": 100.0, \"from_currency\": \"USD\", \"to_currency\": \"EUR\", \"rate\": 0.93423, \"as_of\": \"2026-12-18T23:15:39Z\", \"readings\": [{\"source\": \"Coinbase exchange rates\", \"rate\":"
+  },
+  {
+   "path": "v1/weather?location=London",
+   "latency_s": 1.12,
+   "http": 200,
+   "body": "{\"temperature_c\": 9.4, \"temperature\": 9.4, \"temp_c\": 9.4, \"current_temperature_c\": 9.4, \"temperature_f\": 48.92, \"location\": \"London, United Kingdom\", \"latitude\": 51.50853, \"longitude\": -0.12574, \"as_o"
+  },
+  {
+   "path": "v1/token-supply?token=USDC%20on%20ethereum",
+   "latency_s": 1.41,
+   "http": 200,
+   "body": "{\"total_supply\": 46593817448.67094, \"token\": \"USDC\", \"symbol\": \"USDC\", \"contract\": \"0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48\", \"chain\": \"ethereum\", \"decimals\": 6, \"total_supply_raw\": \"46593817448670"
+  },
+  {
+   "path": "v1/crypto-price?symbol=BTC",
+   "latency_s": 1.49,
+   "http": 200,
+   "body": "{\"price_usd\": 45664.3, \"symbol\": \"BTC\", \"as_of\": \"2026-12-18T23:15:43Z\", \"readings\": [{\"source\": \"Coinbase spot\", \"price\": 45674.15}, {\"source\": \"Kraken ticker\", \"price\": 45664.3}, {\"source\": \"Bitstam"
+  }
+ ],
+ "loop2": {
+  "at": "2026-12-19T00:51:47.724740+00:00",
+  "validation": {
+   "approved": 7,
+   "rejected": [
+    "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL 1/5 answered",
+    "ONCHAIN_TX_LOOKUP_GENERAL 1/4 passed"
+   ],
+   "cancelled": 5
+  },
+  "note": "Rival TOKEN row answered 171.06B for USDC (wrong; on-chain 46.59B) and rival CRYPTO BTC 45680 vs ours 45664 median - pass flags in loop1 rows are presence checks, not value checks."
+ }
+}

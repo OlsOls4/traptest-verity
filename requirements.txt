@@ -1,0 +1,1 @@
+# No third-party dependencies: the miner is Python standard library only.

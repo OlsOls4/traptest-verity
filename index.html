@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TrapTest Verity — Telegraph miner</title>
+<style>body{font-family:system-ui,sans-serif;max-width:46rem;margin:3rem auto;padding:0 1rem;line-height:1.55;color:#111}code{background:#f2f2f2;padding:.1em .35em;border-radius:4px}li{margin:.3rem 0}table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:.3rem .6rem;text-align:left}</style>
+</head><body>
+<h1>TrapTest Verity</h1>
+<p>A deterministic, keyless <a href="https://anjoman.ai/docs/miners/yaml-config">Telegraph</a>
+miner (registration 6496, slug <code>traptest-verity</code>). Every answer is read from public
+sources at request time and cross-checked across independent sources where possible.
+Definitive negative answers (transaction not found, no DNS record, invalid certificate)
+are returned as answers, not errors; nothing is fabricated.</p>
+<h2>Intents (14)</h2>
+<ul>
+<li><code>ONCHAIN_TX_LOOKUP_GENERAL</code> — <code>GET /v1/tx?tx_hash=0x…&amp;chain=base-sepolia</code></li>
+<li><code>WALLET_BALANCE_CHECK_GENERAL</code> — <code>GET /v1/wallet-balance?address=0x…&amp;chain=ethereum</code></li>
+<li><code>GAS_PRICE_GENERAL</code> — <code>GET /v1/gas?chain=ethereum</code></li>
+<li><code>CVE_LOOKUP_CVSS</code> — <code>GET /v1/cve?cve_id=CVE-2021-44228</code></li>
+<li><code>DNS_RECORD_LOOKUP_GENERAL</code> — <code>GET /v1/dns?name=example.com&amp;record_type=A</code></li>
+<li><code>EMAIL_SECURITY_GENERAL</code> — <code>GET /v1/email-security?domain=example.com&amp;record_type=MX</code></li>
+<li><code>SSL_VERIFICATION_CERT</code> — <code>GET /v1/ssl?host=example.com</code></li>
+<li><code>FX_NOW_EUR</code> / <code>FX_NOW_CAD</code> / <code>FX_NOW_SEK</code> — <code>GET /v1/fx?currency=EUR</code></li>
+<li><code>CURRENCY_EXCHANGE_CONVERT</code> — <code>GET /v1/fx-convert?from_currency=USD&amp;to_currency=EUR&amp;amount=100</code></li>
+<li><code>WEATHER_CHECK_TEMPERATURE</code> — <code>GET /v1/weather?location=London</code></li>
+<li><code>TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL</code> — <code>GET /v1/token-supply?token=USDC%20on%20ethereum</code></li>
+<li><code>CRYPTO_PRICE_USD</code> — <code>GET /v1/crypto-price?symbol=BTC</code></li>
+</ul>
+<h2>Evidence</h2>
+<p>Self-evaluation against top rival miners on frozen-style traps, bought via Telegraph
+Direct Ask escrow, is published at <a href="/evidence.json">/evidence.json</a> with raw
+answers, pass/fail and latency. Health: <a href="/health">/health</a> ·
+Miner YAML: <a href="/miner.yaml">/miner.yaml</a></p>
+<p>Built by the TrapTest team, whose frozen-trap evaluations measure exactly this class
+of provider answer against known ground truth.</p>
+</body></html>
