@@ -465,10 +465,14 @@ class DispatchTests(unittest.TestCase):
     def test_health_and_unknown_route(self):
         status, body, _ = handle_request("/health", {})
         self.assertEqual(status, 200)
-        self.assertEqual(len(body["intents"]), 12)  # registered; convert/crypto dormant
+        self.assertEqual(len(body["intents"]), 11)  # registered; convert/crypto/weather dormant
         self.assertEqual(body["dormant_intents"],
-                         ["CURRENCY_EXCHANGE_CONVERT", "CRYPTO_PRICE_USD"])
+                         ["CURRENCY_EXCHANGE_CONVERT", "CRYPTO_PRICE_USD",
+                          "WEATHER_CHECK_TEMPERATURE"])
         self.assertEqual(body["registration_id"], 6496)
+        self.assertIn("active and routable", body["activation"])
+        self.assertIn("11/11", body["activation"])
+        self.assertNotIn("pending", body["summary"].lower())
         status, body, _ = handle_request("/v1/nope", {})
         self.assertEqual(status, 404)
         self.assertIn("error", body)

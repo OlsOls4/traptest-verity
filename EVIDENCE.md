@@ -22,10 +22,19 @@ entry for Telegraph Season II Part 2.
   despite median/ECB-primary/no-store fixes. Both intents were therefore
   **dropped on 19 Dec 2026, leaving 12 registered intents** (endpoints
   retained in code, removed from `miner.yaml`/registration).
-- **Current state (19 Dec 2026): activation pending judgment validation, not yet routable**
-  in the catalogue at last check, so no Direct Ask self-purchase rows
-  exist yet — direct-endpoint rows are published instead, labelled as
-  such in `evidence.json`.
+  `WEATHER_CHECK_TEMPERATURE` then coin-flipped 2/2, 1/2, 2/2, 1/2
+  across rounds (stale-reference tolerance class) and was likewise
+  **dropped on 19 Dec 2026, leaving 11 registered intents**; bond
+  2.01 test USDC held (11-intent quote 1.94).
+- **Current state (20 Dec 2026): active and routable.** All 11 intents
+  approved in judgment validation (TX 3/4, WALLET 4/5,
+  GAS/DNS/EMAIL/TOKEN 5/5, CVE/SSL/FX 1/1; TOKEN last, activated
+  06:52 UTC), present in the live catalogue for every registered
+  intent (catalogue sizes 27–40 per intent at check time). Direct Ask
+  self-purchase on frozen-style traps: **11/11 pass**, latencies
+  2.5–7.4s, counted spend $0.11 test escrow; raw rows in
+  `evidence.json` under `self_evaluation.our_rows`. Activated during
+  epoch 232; no epoch leaderboard rows claimed yet.
 
 ## Latency (direct endpoint sample)
 
@@ -50,6 +59,6 @@ returns. Full rows: `evidence.json` under `self_evaluation.rival_rows`.
 - 29/29 offline unit tests (`python3 -m unittest discover -s tests`),
   upstreams faked.
 - Current `miner.yaml` (synced from the live deployment) passes the
-  offline validator: **12 intents, 10 endpoints**, 6 warnings (the six
+  offline validator: **11 intents, 9 endpoints**, 6 warnings (the six
   judgment/hybrid intents intentionally have no `intent_mapping`; the
   parser model reads their summaries).

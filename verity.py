@@ -1,7 +1,7 @@
 """TrapTest Verity miner core.
 
-Deterministic, keyless, stdlib-only answers for twelve registered Telegraph intents
-(plus two dormant endpoints, see DORMANT_INTENTS).
+Deterministic, keyless, stdlib-only answers for eleven registered Telegraph intents
+(plus three dormant endpoints, see DORMANT_INTENTS).
 Every answer is read from public sources at request time (public EVM RPCs,
 NVD / CVE Services, DNS-over-HTTPS, Coinbase / Kraken / Bitstamp,
 Frankfurter / ExchangeRate-API, and a direct TLS handshake). Nothing is
@@ -43,10 +43,11 @@ from decimal import Decimal
 USER_AGENT = "TrapTest-Verity-Miner/1.0 (+https://anjoman.ai/docs/miners)"
 UPSTREAM_TIMEOUT = 3.0
 
-# Registered intents: exactly the 12 in miner.yaml supported_intents
-# (registration 6496). CURRENCY_EXCHANGE_CONVERT and CRYPTO_PRICE_USD
-# were dropped from the registration on 19 Dec 2026 after repeated
-# validation rounds failed them on tolerance; their endpoints remain
+# Registered intents: exactly the 11 in miner.yaml supported_intents
+# (registration 6496). CURRENCY_EXCHANGE_CONVERT, CRYPTO_PRICE_USD and
+# WEATHER_CHECK_TEMPERATURE were dropped from the registration on
+# 19 Dec 2026 after repeated validation rounds failed them on
+# tolerance (stale-reference class); their endpoints remain
 # implemented but dormant (not registered, not advertised as served).
 INTENTS = [
     "ONCHAIN_TX_LOOKUP_GENERAL",
@@ -59,13 +60,13 @@ INTENTS = [
     "FX_NOW_EUR",
     "FX_NOW_CAD",
     "FX_NOW_SEK",
-    "WEATHER_CHECK_TEMPERATURE",
     "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL",
 ]
 
 DORMANT_INTENTS = [
     "CURRENCY_EXCHANGE_CONVERT",
     "CRYPTO_PRICE_USD",
+    "WEATHER_CHECK_TEMPERATURE",
 ]
 
 
@@ -2473,15 +2474,17 @@ def handle_request(route: str, params: dict, miner: Miner | None = None):
             "status": "ok",
             "slug": "traptest-verity",
             "registration_id": 6496,
-            "activation": "pending judgment validation; not yet routable "
-                          "in the catalogue at last check (19 Dec 2026)",
-            "bond": "2.15 test USDC (Ethereum Sepolia testnet, freely "
+            "activation": "active and routable (activated 20 Dec 2026 "
+                          "06:52 UTC); 11/11 registered intents approved "
+                          "in judgment validation",
+            "bond": "2.01 test USDC (Ethereum Sepolia testnet, freely "
                     "mintable; zero real cost)",
             "registered_intents": INTENTS,
             "intents": INTENTS,
             "dormant_intents": DORMANT_INTENTS,
-            "dormant_note": "CURRENCY_EXCHANGE_CONVERT and "
-                            "CRYPTO_PRICE_USD were dropped from the "
+            "dormant_note": "CURRENCY_EXCHANGE_CONVERT, "
+                            "CRYPTO_PRICE_USD and WEATHER_CHECK_TEMPERATURE "
+                            "were dropped from the "
                             "registration on 19 Dec 2026 after repeated "
                             "validation rounds failed them on tolerance; "
                             "their endpoints remain implemented but are "
@@ -2489,10 +2492,11 @@ def handle_request(route: str, params: dict, miner: Miner | None = None):
             "endpoints": sorted(ROUTES),
             "repo": "https://github.com/OlsOls4/traptest-verity",
             "evidence": "https://traptest-verity.vercel.app/evidence.json",
-            "summary": "Deterministic keyless miner for 12 registered "
+            "summary": "Deterministic keyless miner for 11 registered "
                        "Telegraph intents: on-chain lookups, CVE, DNS, "
                        "TLS and FX from public sources, cross-checked "
-                       "where possible. Activation pending judgment "
+                       "where possible. Active and routable; 11/11 "
+                       "registered intents approved in judgment "
                        "validation.",
             "as_of": now_iso(),
         }

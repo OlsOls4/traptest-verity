@@ -2,14 +2,14 @@
  "miner": "traptest-verity",
  "registration_id": 6496,
  "slug": "traptest-verity",
- "status": "activation pending judgment validation (19 Dec 2026); 12 registered intents, not yet routable in the catalogue at last check. Earlier 14-intent rounds were rejected; CURRENCY_EXCHANGE_CONVERT and CRYPTO_PRICE_USD were then dropped from the registration after repeated validation rounds failed them on tolerance (convert 1/2 across rounds; crypto price likewise). Both endpoints remain implemented but dormant. Historical rejection rows below are retained as evidence, not current state.",
+ "status": "active and routable (20 Dec 2026 06:52 UTC); 11/11 registered intents approved in judgment validation (TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL last, 5/5). Earlier rounds were rejected; CURRENCY_EXCHANGE_CONVERT, CRYPTO_PRICE_USD and WEATHER_CHECK_TEMPERATURE were dropped from the registration after repeated validation rounds failed them on tolerance. All three endpoints remain implemented but dormant. Historical rejection rows below are retained as evidence, not current state.",
  "current_state": {
-  "as_of": "2026-12-19",
+  "as_of": "2026-12-20",
   "registration_id": 6496,
   "slug": "traptest-verity",
   "network": "Ethereum Sepolia testnet",
-  "bond": "2.15 test USDC (freely mintable; zero real cost; topped up at the 14-intent widening, current registration is 12 intents)",
-  "activation": "pending judgment validation; not yet routable in the catalogue at last check",
+  "bond": "2.01 test USDC held (freely mintable; zero real cost; current registration is 11 intents)",
+  "activation": "active since 2026-12-20T06:52:18Z; routable=true for all 11 intents; present in the live catalogue for every registered intent",
   "registered_intents": [
    "ONCHAIN_TX_LOOKUP_GENERAL",
    "WALLET_BALANCE_CHECK_GENERAL",
@@ -21,21 +21,54 @@
    "FX_NOW_EUR",
    "FX_NOW_CAD",
    "FX_NOW_SEK",
-   "WEATHER_CHECK_TEMPERATURE",
    "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL"
   ],
   "dropped_intents_dormant_endpoints": [
    "CURRENCY_EXCHANGE_CONVERT",
-   "CRYPTO_PRICE_USD"
+   "CRYPTO_PRICE_USD",
+   "WEATHER_CHECK_TEMPERATURE"
   ],
   "dropped_reason": "repeated validation rounds failed them on tolerance; endpoints retained in code, removed from miner.yaml/registration",
   "repo": "https://github.com/OlsOls4/traptest-verity",
   "latency_evidence": "direct 14-endpoint sample vs live deployment 18 Dec 2026 ~23:15 UTC (incl. client proxy overhead): all HTTP 200, median 1.49s, max 1.69s; raw rows in direct_endpoint_sample",
-  "rival_evidence": "one frozen-style trap per intent bought via Telegraph Direct Ask escrow from first catalogue rival per intent, counted spend $0.14: rivals passed 9/14, latencies 3.1-10.2s; raw rows in self_evaluation.rival_rows. No Direct Ask self-purchase rows exist yet because activation is pending/not routable."
+  "rival_evidence": "one frozen-style trap per intent bought via Telegraph Direct Ask escrow from first catalogue rival per intent, counted spend $0.14: rivals passed 9/14, latencies 3.1-10.2s; raw rows in self_evaluation.rival_rows. Self-purchase rows added 20 Dec 2026 after activation: traptest-verity passed 11/11 on the same traps for its 11 registered intents, counted spend $0.11 test escrow, latencies 2.5-7.4s; raw rows in self_evaluation.our_rows.",
+  "validation": {
+   "approved": "11/11",
+   "detail": {
+    "ONCHAIN_TX_LOOKUP_GENERAL": "3/4 (needed 3)",
+    "WALLET_BALANCE_CHECK_GENERAL": "4/5 (needed 3)",
+    "GAS_PRICE_GENERAL": "5/5",
+    "CVE_LOOKUP_CVSS": "1/1",
+    "DNS_RECORD_LOOKUP_GENERAL": "5/5",
+    "EMAIL_SECURITY_GENERAL": "5/5",
+    "SSL_VERIFICATION_CERT": "1/1",
+    "FX_NOW_EUR": "1/1",
+    "FX_NOW_CAD": "1/1",
+    "FX_NOW_SEK": "1/1",
+    "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL": "5/5 (needed 3)"
+   },
+   "rejection_reason": null,
+   "yaml_hash": "3170c0046228f96d13b322228b29ad33956a5e944b352bf49b57e90def6326e0"
+  },
+  "catalogue_presence_2026_12_20": {
+   "ONCHAIN_TX_LOOKUP_GENERAL": 34,
+   "WALLET_BALANCE_CHECK_GENERAL": 30,
+   "GAS_PRICE_GENERAL": 40,
+   "CVE_LOOKUP_CVSS": 29,
+   "DNS_RECORD_LOOKUP_GENERAL": 35,
+   "EMAIL_SECURITY_GENERAL": 27,
+   "SSL_VERIFICATION_CERT": 34,
+   "FX_NOW_EUR": 32,
+   "FX_NOW_CAD": 32,
+   "FX_NOW_SEK": 33,
+   "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL": 35,
+   "note": "catalogue size per intent at self-eval time; traptest-verity present in all 11"
+  },
+  "epoch": "activated during epoch 232 (3h epochs; next epoch 2026-12-20T07:42:25Z at check time); no epoch leaderboard rows claimed yet"
  },
  "self_evaluation": {
-  "method": "Direct Ask via Telegraph escrow, one frozen-style trap per intent, first catalogue rival per intent; ours not yet routable (miner_not_found) so direct endpoint answers below",
-  "counted_spend_usd": 0.14,
+  "method": "Direct Ask via Telegraph escrow, one frozen-style trap per intent; rivals = first catalogue miner per intent (18 Dec, 9/14 pass); ours = traptest-verity self-purchase after activation (20 Dec, 11/11 pass on registered intents)",
+  "counted_spend_usd": 0.25,
   "rival_rows": [
    {
     "intent": "ONCHAIN_TX_LOOKUP_GENERAL",
@@ -272,6 +305,249 @@
     "pass": true,
     "signal_hash": "0x592b79f6c9fc0e3db0885850ac1b39968f76fdd43d056af390d13d1214bf9d6e",
     "latency_s": 3.91
+   }
+  ],
+  "our_rows": [
+   {
+    "intent": "ONCHAIN_TX_LOOKUP_GENERAL",
+    "miner_slug": "traptest-verity",
+    "miner_id": "6496",
+    "params": {
+     "tx_hash": "0x0113bafdf54755989384d25240447e2071e4888da16686d180cc4eacc846b9af",
+     "chain": "base-sepolia"
+    },
+    "truth": "status confirmed",
+    "at": "2026-12-20T06:54:11.408321+00:00",
+    "ok": true,
+    "answer": {
+     "tx_hash": "0x0113bafdf54755989384d25240447e2071e4888da16686d180cc4eacc846b9af",
+     "status": "confirmed",
+     "from": "0x0af9df1a49fdbf9215dd787a7c17b1eb11a50bd5",
+     "to": "0x2736548295851c2181a0a1cdef707b2dd614d047",
+     "block_number": 53047427,
+     "value_eth": 0
+    },
+    "cost_usd": 0.01,
+    "cost_counted_usd": 0.01,
+    "pass": true,
+    "signal_hash": "0xc3fb4f4375c32b8795ff7c9d3970407e72486bb1bc6dd7c951430dbe38907fa9",
+    "latency_s": 6.01
+   },
+   {
+    "intent": "WALLET_BALANCE_CHECK_GENERAL",
+    "miner_slug": "traptest-verity",
+    "miner_id": "6496",
+    "params": {
+     "address": "vitalik.eth",
+     "chain": "ethereum"
+    },
+    "truth": "balance >0 ETH",
+    "at": "2026-12-20T06:54:19.346294+00:00",
+    "ok": true,
+    "answer": {
+     "address": "0xd8da6bf26964af9d7eed9e03e53415d37aa96045",
+     "chain": "ethereum",
+     "balance": 5.974594554434636,
+     "token_symbol": "ETH",
+     "as_of": "2026-12-20T06:54:22Z"
+    },
+    "cost_usd": 0.01,
+    "cost_counted_usd": 0.01,
+    "pass": true,
+    "signal_hash": "0x4104873e90bdb11b11203805b4db386f7a2e328378320f698ead4fc1230d8c64",
+    "latency_s": 5.2
+   },
+   {
+    "intent": "GAS_PRICE_GENERAL",
+    "miner_slug": "traptest-verity",
+    "miner_id": "6496",
+    "params": {
+     "chain": "ethereum"
+    },
+    "truth": "gas gwei >0",
+    "at": "2026-12-20T06:54:26.621862+00:00",
+    "ok": true,
+    "answer": {
+     "chain": "ethereum",
+     "gas_price_gwei": 0.057194068,
+     "transfer_fee_usd": 0.0018584960742700802,
+     "as_of": "2026-12-20T06:54:30Z"
+    },
+    "cost_usd": 0.01,
+    "cost_counted_usd": 0.01,
+    "pass": true,
+    "signal_hash": "0xffecb469ff9da5d37ea5e7e4a00c87a909258c1b13c943fdd8bcead698bf5c1e",
+    "latency_s": 2.86
+   },
+   {
+    "intent": "CVE_LOOKUP_CVSS",
+    "miner_slug": "traptest-verity",
+    "miner_id": "6496",
+    "params": {
+     "cve_id": "CVE-2021-44228"
+    },
+    "truth": "CVSS 10.0",
+    "at": "2026-12-20T06:54:31.392071+00:00",
+    "ok": true,
+    "answer": {
+     "cve_id": "CVE-2021-44228",
+     "cvss_score": 10,
+     "severity": "CRITICAL",
+     "description": "Apache Log4j2 2.0-beta9 through 2.15.0 (excluding security releases 2.12.2, 2.12.3, and 2.3.1) JNDI features used in configuration, log messages, and parameters do not protect against attacker controlled LDAP and other JNDI related endpoints. An attacker who can control log messages or log message parameters can execute arbitrary code loaded from LDAP servers when message lookup substitution is enabled. From log4j 2.15.0, this behavior has been disabled by default. From version 2.16.0 (along with 2.12.2, 2.12.3, and 2.3.1), this functionality has been completely removed. Note that this vulnerability is specific to log4j-core and does not affect log4net, log4cxx, or other Apache Logging Services projects.",
+     "published": "2021-12-10",
+     "references": [
+      "http://packetstormsecurity.com/files/165225/Apache-Log4j2-2.14.1-Remote-Code-Execution.html",
+      "http://packetstormsecurity.com/files/165260/VMware-Security-Advisory-2021-0028.html",
+      "http://packetstormsecurity.com/files/165261/Apache-Log4j2-2.14.1-Information-Disclosure.html",
+      "http://packetstormsecurity.com/files/165270/Apache-Log4j2-2.14.1-Remote-Code-Execution.html",
+      "http://packetstormsecurity.com/files/165281/Log4j2-Log4Shell-Regexes.html",
+      "http://packetstormsecurity.com/files/165282/Log4j-Payload-Generator.html",
+      "http://packetstormsecurity.com/files/165306/L4sh-Log4j-Remote-Code-Execution.html",
+      "http://packetstormsecurity.com/files/165307/Log4j-Remote-Code-Execution-Word-Bypassing.html",
+      "http://packetstormsecurity.com/files/165311/log4j-scan-Extensive-Scanner.html",
+      "http://packetstormsecurity.com/files/165371/VMware-Security-Advisory-2021-0028.4.html"
+     ]
+    },
+    "cost_usd": 0.01,
+    "cost_counted_usd": 0.01,
+    "pass": true,
+    "signal_hash": "0xb9a9cf22d45c5c79922bea76c1bf9a6ac4da58436f4d87a5a1db434842bcb3e3",
+    "latency_s": 2.67
+   },
+   {
+    "intent": "DNS_RECORD_LOOKUP_GENERAL",
+    "miner_slug": "traptest-verity",
+    "miner_id": "6496",
+    "params": {
+     "name": "example.com",
+     "record_type": "A"
+    },
+    "truth": "has_record true",
+    "at": "2026-12-20T06:54:36.139801+00:00",
+    "ok": true,
+    "answer": {
+     "has_record": true
+    },
+    "cost_usd": 0.01,
+    "cost_counted_usd": 0.01,
+    "pass": true,
+    "signal_hash": "0xb85a4d18207628e7354ce2f62f400291af8fe7f054ddce58511c0e532acc9e64",
+    "latency_s": 2.66
+   },
+   {
+    "intent": "EMAIL_SECURITY_GENERAL",
+    "miner_slug": "traptest-verity",
+    "miner_id": "6496",
+    "params": {
+     "domain": "example.com",
+     "record_type": "MX"
+    },
+    "truth": "lookup_ok true",
+    "at": "2026-12-20T06:54:40.856479+00:00",
+    "ok": true,
+    "answer": {
+     "lookup_ok": true
+    },
+    "cost_usd": 0.01,
+    "cost_counted_usd": 0.01,
+    "pass": true,
+    "signal_hash": "0x1ff5d70820bf1d76bbff0ad9faace0a3d2b2811124db96a42344eef93cf00d22",
+    "latency_s": 2.54
+   },
+   {
+    "intent": "SSL_VERIFICATION_CERT",
+    "miner_slug": "traptest-verity",
+    "miner_id": "6496",
+    "params": {
+     "host": "expired.badssl.com"
+    },
+    "truth": "certificate_valid false",
+    "at": "2026-12-20T06:54:45.303231+00:00",
+    "ok": true,
+    "answer": {
+     "certificate_valid": false
+    },
+    "cost_usd": 0.01,
+    "cost_counted_usd": 0.01,
+    "pass": true,
+    "signal_hash": "0xe23de4a201f06278ed6d0904dafa6c86a131770e0666d0a2b678d98617d72b66",
+    "latency_s": 7.35
+   },
+   {
+    "intent": "FX_NOW_EUR",
+    "miner_slug": "traptest-verity",
+    "miner_id": "6496",
+    "params": {
+     "currency": "EUR"
+    },
+    "truth": "rate ~0.93",
+    "at": "2026-12-20T06:54:54.666134+00:00",
+    "ok": true,
+    "answer": {
+     "rate": 0.9379279296178883
+    },
+    "cost_usd": 0.01,
+    "cost_counted_usd": 0.01,
+    "pass": true,
+    "signal_hash": "0x355948650dc081b1a4871d4fe9892c8c92ee1e407d36ad036f1dbc989c4457db",
+    "latency_s": 2.84
+   },
+   {
+    "intent": "FX_NOW_CAD",
+    "miner_slug": "traptest-verity",
+    "miner_id": "6496",
+    "params": {
+     "currency": "CAD"
+    },
+    "truth": "rate ~1.44",
+    "at": "2026-12-20T06:54:59.342388+00:00",
+    "ok": true,
+    "answer": {
+     "rate": 1.44468
+    },
+    "cost_usd": 0.01,
+    "cost_counted_usd": 0.01,
+    "pass": true,
+    "signal_hash": "0xe97c09b2d74c39bbd449f526e93adf32795c129bba192659bb7bc526d66af872",
+    "latency_s": 2.77
+   },
+   {
+    "intent": "FX_NOW_SEK",
+    "miner_slug": "traptest-verity",
+    "miner_id": "6496",
+    "params": {
+     "currency": "SEK"
+    },
+    "truth": "rate ~10.5",
+    "at": "2026-12-20T06:55:04.102949+00:00",
+    "ok": true,
+    "answer": {
+     "rate": 10.541466666666667
+    },
+    "cost_usd": 0.01,
+    "cost_counted_usd": 0.01,
+    "pass": true,
+    "signal_hash": "0x9f49c335bfbd62ed0e54bb01ae43bc99c205f6d3b2ac470b2be3f66197f6b964",
+    "latency_s": 2.51
+   },
+   {
+    "intent": "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL",
+    "miner_slug": "traptest-verity",
+    "miner_id": "6496",
+    "params": {
+     "token": "USDC on ethereum"
+    },
+    "truth": "supply ~4.6e10",
+    "at": "2026-12-20T06:55:11.688946+00:00",
+    "ok": true,
+    "answer": {
+     "total_supply": 46809621095.35367
+    },
+    "cost_usd": 0.01,
+    "cost_counted_usd": 0.01,
+    "pass": true,
+    "signal_hash": "0x39df39e82b1f94e02f7a367d6e68371b20009c0bbf732cfb7b28cf3bbf9bfafb",
+    "latency_s": 3.82
    }
   ]
  },

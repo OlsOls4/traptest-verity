@@ -1,6 +1,6 @@
 # TrapTest Verity — Telegraph miner
 
-A deterministic, keyless, Python-standard-library-only miner for twelve registered
+A deterministic, keyless, Python-standard-library-only miner for eleven registered
 [Telegraph](https://anjoman.ai/docs/miners/yaml-config) intents, built for
 **Telegraph Season II Part 2** (Miners track). Every answer is read from
 public sources at request time and cross-checked across independent sources
@@ -11,22 +11,24 @@ guessing.
 - **Live endpoint:** https://traptest-verity.vercel.app
   (`GET /health`, `GET /miner.yaml`, `GET /evidence.json`)
 - **Registration:** Ethereum **Sepolia testnet**, registrationId **6496**,
-  slug `traptest-verity`, bond **2.15 test USDC** (freely mintable testnet
+  slug `traptest-verity`, bond **2.01 test USDC held** (freely mintable testnet
   token; zero real cost). `registerMiner` tx
   `0x509479d7b66908a375fffa1537b94a8ae8e42f73f800041656e9ab8fb3c2c2e5`
   (block 12365743); widened from 10 to 14 intents by `updateMiner`
-  (block 12365834), then narrowed to **12 intents** on 19 Dec 2026:
-  `CURRENCY_EXCHANGE_CONVERT` and `CRYPTO_PRICE_USD` were dropped from
-  the registration after repeated validation rounds failed them on
-  tolerance (convert 1/2 across rounds; crypto price likewise), even
-  though both endpoints remain implemented in the code. The hosted
-  `miner.yaml` in this repo is the current 12-intent declaration.
-- **Validation / activation state (19 Dec 2026):** activation
-  **pending judgment validation, not yet routable** in the catalogue at last check; earlier
-  14-intent rounds were rejected (see above) and the 12-intent
-  registration awaits its validation round. In the earlier rounds the
-  deterministic intents approved consistently (SSL, FX EUR/CAD/SEK,
-  weather; convert/crypto were the failures that prompted the drop).
+  (block 12365834), then narrowed on 19 Dec 2026 to 12 intents
+  (`CURRENCY_EXCHANGE_CONVERT` and `CRYPTO_PRICE_USD` dropped) and then
+  to **11 intents** (`WEATHER_CHECK_TEMPERATURE` dropped after
+  coin-flipping 2/2, 1/2, 2/2, 1/2 across validation rounds — a
+  stale-reference tolerance failure), even though all three endpoints
+  remain implemented in the code. The hosted `miner.yaml` in this repo
+  is the current 11-intent declaration.
+- **Validation / activation state (20 Dec 2026):** **active and
+  routable** — all 11 intents approved in judgment validation
+  (TX 3/4, WALLET 4/5, GAS/DNS/EMAIL/TOKEN 5/5, CVE/SSL/FX 1/1;
+  TOKEN last at 5/5, activated 06:52 UTC), present in the live
+  catalogue for every registered intent. Direct Ask self-purchase
+  on frozen-style traps: **11/11 pass**, latencies 2.5–7.4s,
+  counted spend $0.11 test escrow (rivals 9/14, 3.1–10.2s).
   This is a testnet Part 2 entry, not a production service.
 - **Evidence:** [`EVIDENCE.md`](EVIDENCE.md) summarises the measurements;
   raw rows are in [`evidence.json`](evidence.json) and live at
@@ -35,7 +37,7 @@ guessing.
   class of provider answer: https://github.com/OlsOls4/traptest ·
   leaderboard https://olsols4.github.io/traptest/docs/leaderboard/
 
-## Registered intents (12)
+## Registered intents (11)
 
 | Intent | Endpoint | Sources |
 |---|---|---|
@@ -50,7 +52,7 @@ guessing.
 | `FX_NOW_CAD` | `GET /v1/fx?currency=CAD` | Median of Coinbase, Frankfurter (ECB), ExchangeRate-API |
 | `FX_NOW_SEK` | `GET /v1/fx?currency=SEK` | Median of Coinbase, Frankfurter (ECB), ExchangeRate-API |
 | ~~`CURRENCY_EXCHANGE_CONVERT`~~ (dropped 19 Dec, endpoint retained) | `GET /v1/fx-convert?from_currency=&to_currency=&amount=` | Cross rate of median USD FX readings |
-| `WEATHER_CHECK_TEMPERATURE` | `GET /v1/weather?location=` | Open-Meteo geocoding + current conditions, wttr.in fallback |
+| ~~`WEATHER_CHECK_TEMPERATURE`~~ (dropped 19 Dec, endpoint retained) | `GET /v1/weather?location=` | Median of wttr.in, Open-Meteo, MET Norway |
 | `TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL` | `GET /v1/token-supply?token=` | On-chain `totalSupply()`/`decimals()`, symbol verified |
 | ~~`CRYPTO_PRICE_USD`~~ (dropped 19 Dec, endpoint retained) | `GET /v1/crypto-price?symbol=` | Median of Coinbase, Kraken, Bitstamp |
 
@@ -138,7 +140,7 @@ python3 scripts/register.py \
 ```
 
 Bond is priced per intent (14 intents = 2.15 test USDC at the widening;
-the current 12-intent registration followed the drop described above);
+the current 11-intent registration followed the drops described above);
 `minPriceUsdc` is 10000 ($0.01, the protocol floor). Activation takes
 ~10–15 minutes, then the node grades validation questions per intent.
 Scoring epochs are 3 hours; two consecutive unreachable epochs disqualify

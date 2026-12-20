@@ -203,22 +203,6 @@ endpoints:
             type: string
             intents: ["*"]
             description: "ISO currency code quoted per US dollar, e.g. EUR, CAD or SEK. Rate is currency units per 1 USD."
-  - path: /v1/weather
-    external_path: /v1/weather
-    method: GET
-    description: >-
-      Current air temperature in degrees Celsius (temperature_c) for a
-      city or place, geocoded and read live from Open-Meteo current
-      conditions with wttr.in as fallback. Unknown places return 404,
-      never a guessed temperature.
-    intents: [WEATHER_CHECK_TEMPERATURE]
-    params:
-      query:
-        required:
-          - name: location
-            type: string
-            intents: ["*"]
-            description: "City or place name, e.g. London, Karachi or Tokyo, or latitude,longitude."
   - path: /v1/token-supply
     external_path: /v1/token-supply
     method: GET
@@ -256,7 +240,6 @@ semantics:
     - FX_NOW_EUR
     - FX_NOW_CAD
     - FX_NOW_SEK
-    - WEATHER_CHECK_TEMPERATURE
     - TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL
 intent_mapping:
   CVE_LOOKUP_CVSS:
@@ -294,9 +277,3 @@ intent_mapping:
       currency: {from: const, value: SEK}
     output:
       rate: {path: rate}
-  WEATHER_CHECK_TEMPERATURE:
-    endpoint: /v1/weather
-    input:
-      location: {from: location}
-    output:
-      temperature_c: {path: temperature_c}

@@ -7,18 +7,20 @@
 <h1>TrapTest Verity</h1>
 <p>A deterministic, keyless <a href="https://anjoman.ai/docs/miners/yaml-config">Telegraph</a>
 miner (registration 6496, slug <code>traptest-verity</code>, Ethereum Sepolia testnet,
-bond 2.15 test USDC — freely mintable, zero real cost). Every answer is read from public
+bond 2.01 test USDC — freely mintable, zero real cost). Every answer is read from public
 sources at request time and cross-checked across independent sources where possible.
 Definitive negative answers (transaction not found, no DNS record, invalid certificate)
 are returned as answers, not errors; nothing is fabricated.</p>
-<p class="status"><strong>Current state (19 Dec 2026): activation pending judgment
-validation</strong> — not yet routable in the catalogue at last check. Earlier 14-intent
-rounds were rejected; <code>CURRENCY_EXCHANGE_CONVERT</code> and
-<code>CRYPTO_PRICE_USD</code> were then dropped from the registration after repeated
-validation rounds failed them on tolerance. Both endpoints remain implemented but
-dormant (not registered). Source:
+<p class="status"><strong>Current state (20 Dec 2026): active and routable</strong>
+— all 11 registered intents approved in judgment validation (TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL
+last, 5/5; activated 06:52 UTC), present in the live catalogue for every intent, and 11/11 on
+Direct Ask self-purchase traps (see evidence.json). Earlier 14-intent rounds were rejected;
+<code>CURRENCY_EXCHANGE_CONVERT</code>, <code>CRYPTO_PRICE_USD</code> and
+<code>WEATHER_CHECK_TEMPERATURE</code> were dropped from the registration after repeated
+validation rounds failed them on tolerance. All three endpoints remain implemented but dormant
+(not registered). Source:
 <a href="https://github.com/OlsOls4/traptest-verity">github.com/OlsOls4/traptest-verity</a></p>
-<h2>Registered intents (12)</h2>
+<h2>Registered intents (11)</h2>
 <ul>
 <li><code>ONCHAIN_TX_LOOKUP_GENERAL</code> — <code>GET /v1/tx?tx_hash=0x…&amp;chain=base-sepolia</code></li>
 <li><code>WALLET_BALANCE_CHECK_GENERAL</code> — <code>GET /v1/wallet-balance?address=0x…&amp;chain=ethereum</code></li>
@@ -28,13 +30,13 @@ dormant (not registered). Source:
 <li><code>EMAIL_SECURITY_GENERAL</code> — <code>GET /v1/email-security?domain=example.com&amp;record_type=MX</code></li>
 <li><code>SSL_VERIFICATION_CERT</code> — <code>GET /v1/ssl?host=example.com</code></li>
 <li><code>FX_NOW_EUR</code> / <code>FX_NOW_CAD</code> / <code>FX_NOW_SEK</code> — <code>GET /v1/fx?currency=EUR</code></li>
-<li><code>WEATHER_CHECK_TEMPERATURE</code> — <code>GET /v1/weather?location=London</code></li>
 <li><code>TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL</code> — <code>GET /v1/token-supply?token=USDC</code></li>
 </ul>
 <h2>Dormant endpoints (not registered)</h2>
 <ul>
 <li><code>CURRENCY_EXCHANGE_CONVERT</code> (dropped 19 Dec, endpoint retained) — <code>GET /v1/fx-convert?from_currency=USD&amp;to_currency=EUR&amp;amount=100</code></li>
 <li><code>CRYPTO_PRICE_USD</code> (dropped 19 Dec, endpoint retained) — <code>GET /v1/crypto-price?symbol=BTC</code></li>
+<li><code>WEATHER_CHECK_TEMPERATURE</code> (dropped 19 Dec, endpoint retained) — <code>GET /v1/weather?location=London</code></li>
 </ul>
 <h2>Evidence</h2>
 <p>Direct 14-endpoint sample against this deployment (18 Dec 2026, including client
